@@ -4,8 +4,8 @@ Two Lily58 halves and a dongle. The dongle is the central controller and talks t
 
 | Part | Board | Display | Shows |
 |---|---|---|---|
-| Left half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), crystal animation |
-| Right half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), synced global WPM, crystal animation |
+| Left half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), synced global WPM, crystal animation |
+| Right half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), crystal animation |
 | Dongle | Seeed XIAO BLE | SH1106 128×64 | USB/BT output & profile, both half batteries, active layer, modifiers, HID locks, WPM, Bongo Cat |
 
 ## Build
@@ -48,7 +48,7 @@ No C code changes are required to adjust widgets, animations, or placement.
 | Animate only while charging | Set `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SMART_BATTERY=y` |
 | Static image instead of animation | Set `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL=n` and `CONFIG_NICE_OLED_WIDGET_STATIC_IMAGE_PERIPHERAL=y` |
 | Widget coordinates | `CONFIG_NICE_OLED_WIDGET_*_CUSTOM_X` / `_CUSTOM_Y` |
-| Peripheral WPM sync | `CONFIG_ZMK_PERIPHERAL_STATUS_SYNC_WPM` (dongle) & `CONFIG_NICE_OLED_WIDGET_WPM_PERIPHERAL` (right half) |
+| Peripheral WPM sync | `CONFIG_ZMK_PERIPHERAL_STATUS_SYNC_WPM` (dongle) & `CONFIG_NICE_OLED_WIDGET_WPM_PERIPHERAL` (left half) |
 | Debounce, idle, TX power, display priority | `config/lily58.conf` |
 
 Available peripheral animations in `mctechnology17/zmk-nice-oled` (`zmk-v0.4`):
@@ -66,7 +66,7 @@ Both base layers preserve ordinary non-sticky `LSHFT`/`RSHFT` behavior. Once you
 |---|---|---|---|
 | [zmkfirmware/zmk](https://github.com/zmkfirmware/zmk) | `main` | `603bc3c` | Core firmware & upstream `lily58` shield |
 | [mctechnology17/zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) | `zmk-v0.4` | `ad9ee0e` | Event-driven SSD1306 widgets & animations (LVGL 9) |
-| [mctechnology17/zmk-peripheral-status-sync](https://github.com/mctechnology17/zmk-peripheral-status-sync) | `zmk-v0.4` | `f497841` | Coalesced WPM-only sync from central to right half |
+| [mctechnology17/zmk-peripheral-status-sync](https://github.com/mctechnology17/zmk-peripheral-status-sync) | `zmk-v0.4` | `f497841` | Coalesced WPM-only sync from central to left half |
 | [englmaxi/zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) | `main` | `2bb333f` | SH1106 128×64 dongle dashboard (no last-key widget) |
 
 If an upstream update breaks a build, pin `revision:` in `config/west.yml` to the verified commit SHAs above.
