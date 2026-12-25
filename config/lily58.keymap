@@ -38,7 +38,6 @@
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
             bindings = <&kp LA(SPACE)>;
-            label = "OPEN_LAUNCHER";
         };
     };
 
@@ -46,6 +45,7 @@
         compatible = "zmk,keymap";
 
         colemak_dh_layer {
+            display-name = "CLMK";
             // ------------------------------------------------------------------------------------------------------------
             // |  ESC  |  1  |  2  |  3   |  4   |  5   |                   |  6   |  7    |  8    |  9   |   0   |   `   |
             // |  TAB  |  Q  |  W  |  F   |  P   |  B   |                   |  J   |  L    |  U    |  Y   |   ;   |   -   |
@@ -63,6 +63,7 @@
         };
 
         qwerty_layer {
+            display-name = "QWRTY";
             // ------------------------------------------------------------------------------------------------------------
             // |  ESC  |  1  |  2  |  3   |  4   |  5   |                   |  6   |  7    |  8    |  9   |   0   |   `   |
             // |  TAB  |  Q  |  W  |  E   |  R   |  T   |                   |  Y   |  U    |  I    |  O   |   P   |   -   |
@@ -80,6 +81,7 @@
         };
 
         lower_layer {
+            display-name = "LOWER";
             // ------------------------------------------------------------------------------------------------------------
             // | BTCLR | BT1 | BT2 |  BT3 |  BT4 |  BT5 |                   |      |       |       |      |       |       |
             // |  F1   |  F2 |  F3 |  F4  |  F5  |  F6  |                   |  F7  |  F8   |  F9   |  F10 |  F11  |  F12  |
@@ -97,6 +99,7 @@
         };
 
         raise_layer {
+            display-name = "RAISE";
             // ------------------------------------------------------------------------------------------------------------
             // |       |     |     |      |      |      |                   |      |       |       |      |       |       |
             // |   `   |  1  |  2  |  3   |  4   |  5   |                   |  6   |   7   |   8   |  9   |   0   |       |
@@ -114,6 +117,7 @@
         };
 
         adjust_layer {
+            display-name = "ADJ";
             bindings = <
 &bt BT_CLR       &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4                              &trans  &trans      &trans            &trans      &trans  &trans
 &bt BT_CLR_ALL   &tog 1        &trans        &trans        &trans        &trans                                    &trans  &trans      &trans            &trans      &trans  &trans
