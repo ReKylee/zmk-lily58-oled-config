@@ -1,0 +1,2 @@
+config SHIELD_PORTRAIT_OLED
+    def_bool $(shields_list_contains,portrait_oled)

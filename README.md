@@ -1,103 +1,95 @@
 # Lily58 ZMK config
 
-Two Lily58 halves and a dongle. The dongle is the central controller and talks to the computer over USB or Bluetooth. Both halves operate as wireless peripherals connected only to the dongle.
+The XIAO BLE dongle is the central controller. It talks to the computer over USB or Bluetooth. Both Lily58 halves connect wirelessly to the dongle.
 
 | Part | Board | Display | Shows |
 |---|---|---|---|
-| Left half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), synced global WPM, crystal animation |
-| Right half | nice!nano v2 | SSD1306 128×32 | Battery % (+ charging bolt), crystal animation |
-| Dongle | Seeed XIAO BLE | SH1106 128×64 | USB/BT output & profile, both half batteries, active layer, modifiers, HID locks, WPM, Bongo Cat |
+| Left | nice!nano v2 | SSD1306 128×32 | Crystal, global WPM, left battery and USB power |
+| Right | nice!nano v2 | SSD1306 128×32 | Crystal, dongle link, right battery and USB power |
+| Dongle | Seeed XIAO BLE | SH1106 128×64 | Output and profile, both batteries, active layer, modifiers, HID locks, WPM and Bongo Cat |
 
-## Build
+## Build and flash
 
-> **Note:** This branch was statically audited against upstream source code (`zmk` `main`, `zmk-nice-oled` `zmk-v0.4`, `zmk-peripheral-status-sync` `zmk-v0.4`, and `zmk-dongle-display` `main`). Full firmware compilation and hardware validation should be run via GitHub Actions before flashing.
+GitHub Actions builds the five targets in [build.yaml](build.yaml). Open **Actions → Build ZMK firmware** for the desired commit and download the `firmware` artifact. The two `settings_reset` files are for recovery only.
 
-Push this branch to GitHub, open **Actions**, select the latest **Build ZMK firmware** run, and download the `firmware` artifact (containing all five `.uf2` targets). `zmk download` from [ZMK CLI](https://github.com/zmkfirmware/zmk-cli) opens that page directly.
+For the portrait OLED update, flash only the two halves if the dongle already sends WPM. No settings reset is needed.
 
-Targets built by `build.yaml`:
+1. Connect the left half by USB and double-tap its physical reset button. Copy `lily58_left.uf2` to the `NICENANO` drive. Wait for the drive to disappear and the half to restart.
+2. Repeat with `lily58_right.uf2` on the right half. Both drives have the same name, so connect one at a time.
+3. For a new setup, a dongle without WPM sync, or a keymap change, flash `lily58_dongle.uf2` to the XIAO BLE. Power both halves near the dongle.
 
-1. `lily58_left` (`nice_nano//zmk`, `lily58_left nice_oled`)
-2. `lily58_right` (`nice_nano//zmk`, `lily58_right nice_oled`)
-3. `lily58_dongle` (`xiao_ble//zmk`, `lily58_dongle dongle_display`, `studio-rpc-usb-uart`)
-4. `settings_reset_nice_nano` (`nice_nano//zmk`, `settings_reset`)
-5. `settings_reset_xiao_ble` (`xiao_ble//zmk`, `settings_reset`)
+## Portrait displays
 
-## Flash
+The Lily58 mounts the 128×32 panels vertically. The previous layout rotated the battery pixels before adding a separate WPM label. The opaque crystal covered the battery and the label stayed sideways.
 
-If pairing or stored settings cause issues, reset all three devices first. This erases pairings and any ZMK Studio changes, so copy Studio-only keybinds into `config/lily58.keymap` beforehand.
+The shared [portrait shield](boards/shields/portrait_oled) draws the entire status area upright at 32×56 and rotates it once. The pre-rotated crystal frames occupy separate columns. ZMK handles idle blanking and the SSD1306 driver. The dongle uses its own display module.
 
-Double-tap the reset button on each controller to mount its USB bootloader drive, then copy the matching `.uf2`:
+| Check | Expected result |
+|---|---|
+| Type on either half | Left WPM follows the dongle, including keys typed on the right. |
+| Disconnect the dongle | The left shows `--` and the right shows `LINK OFF` after the BLE disconnect. The right shows `LINK ON` when it reconnects. |
+| Plug in a half | A bolt appears beside that half’s battery percentage. It indicates USB power, even at 100%. |
+| Watch a 2.4-second animation cycle | All 16 frames stay above the labels, value and battery gauge. |
+| Pause for 60 seconds, then press a key | Each idle half blanks and wakes on local activity. |
 
-1. *(If resetting)* Flash `settings_reset_nice_nano.uf2` to both halves and `settings_reset_xiao_ble.uf2` to the dongle.
-2. Flash `lily58_dongle.uf2` to the dongle.
-3. Flash `lily58_left.uf2` and `lily58_right.uf2` to the corresponding halves.
-4. Power both halves near the dongle and wait a few seconds for pairing.
+### Check the layout before flashing
 
-Later keymap-only edits only require reflashing the dongle.
+From the config repository, point `WEST_TOPDIR` at a workspace where `west update` has fetched the pinned modules. Run the tests with a host compiler.
 
-## Customize widgets and animations
+```sh
+cmake -S tests/portrait_oled -B .zmk/oled-tests -DWEST_TOPDIR=/path/to/west/workspace
+cmake --build .zmk/oled-tests
+ctest --test-dir .zmk/oled-tests --output-on-failure
+```
 
-No C code changes are required to adjust widgets, animations, or placement.
+The tests render both screens with LVGL. They check that the 16 crystal frames leave the status area unchanged, that only the left reacts to WPM and that the battery, USB and connection states fit. The BLE link and mounting orientation still need checking on the keyboard.
+
+## Customization
 
 | What | Where |
 |---|---|
-| Keymap | `config/lily58.keymap`, or ZMK Studio over USB |
+| Keymap | `config/lily58.keymap` or ZMK Studio over USB |
 | Dongle widgets | `CONFIG_ZMK_DONGLE_DISPLAY_*` in `config/lily58_dongle.conf` |
-| Left/right animations | `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_*` in `config/lily58_left.conf` and `config/lily58_right.conf` |
-| Animation cycle speed | `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_MS` (default `2400` ms here) |
-| Animate only while charging | Set `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SMART_BATTERY=y` |
-| Static image instead of animation | Set `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL=n` and `CONFIG_NICE_OLED_WIDGET_STATIC_IMAGE_PERIPHERAL=y` |
-| Widget coordinates | `CONFIG_NICE_OLED_WIDGET_*_CUSTOM_X` / `_CUSTOM_Y` |
-| Peripheral WPM sync | `CONFIG_ZMK_PERIPHERAL_STATUS_SYNC_WPM` (dongle) & `CONFIG_NICE_OLED_WIDGET_WPM_PERIPHERAL` (left half) |
-| Debounce, idle, TX power, display priority | `config/lily58.conf` |
+| Half layouts and 2400 ms crystal cycle | [screen.c](boards/shields/portrait_oled/screen.c) |
+| Battery, USB, link and WPM events | [status.c](boards/shields/portrait_oled/status.c) |
+| Global WPM | `CONFIG_ZMK_PERIPHERAL_STATUS_SYNC_WPM` on the dongle and `CONFIG_ZMK_WPM_PERIPHERAL_SOURCE_SYNCED` on the left |
+| Debounce, idle, TX power and display priority | `config/lily58.conf` |
 
-Available peripheral animations in `mctechnology17/zmk-nice-oled` (`zmk-v0.4`):
-- `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_GEM` (16-frame floating crystal)
-- `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_CAT` (8-frame cat)
-- `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_HEAD` (16-frame head)
-- `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_POKEMON` (48-frame Pokémon)
-- `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_STREET_CHASE` (16-frame car chase)
+Both base layers use ordinary non-sticky `LSHFT` and `RSHFT`. A keymap saved in ZMK Studio overrides the compiled keymap until you choose **Restore Stock Settings** in Studio.
 
-Both base layers preserve ordinary non-sticky `LSHFT`/`RSHFT` behavior. Once you save a keymap in ZMK Studio, it overrides the compiled keymap until you choose **Restore Stock Settings** in Studio.
+## Dependencies
 
-## Dependencies and pinned revisions
+[The west manifest](config/west.yml) pins the four direct dependencies. When updating the artwork, verify that crystal frames remain 69×68 and that three-digit WPM and `100%` with the USB bolt still fit.
 
-| Module | Branch | Verified commit | Purpose |
-|---|---|---|---|
-| [zmkfirmware/zmk](https://github.com/zmkfirmware/zmk) | `main` | `603bc3c` | Core firmware & upstream `lily58` shield |
-| [mctechnology17/zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) | `zmk-v0.4` | `ad9ee0e` | Event-driven SSD1306 widgets & animations (LVGL 9) |
-| [mctechnology17/zmk-peripheral-status-sync](https://github.com/mctechnology17/zmk-peripheral-status-sync) | `zmk-v0.4` | `f497841` | Coalesced WPM-only sync from central to left half |
-| [englmaxi/zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) | `main` | `2bb333f` | SH1106 128×64 dongle dashboard (no last-key widget) |
+| Module | Commit | Purpose |
+|---|---|---|
+| [zmkfirmware/zmk](https://github.com/zmkfirmware/zmk) | `603bc3c` | Core firmware and upstream Lily58 shield |
+| [mctechnology17/zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled) | `ad9ee0e` | Crystal frames, USB bolt and Pixel Operator Mono fonts |
+| [mctechnology17/zmk-peripheral-status-sync](https://github.com/mctechnology17/zmk-peripheral-status-sync) | `f497841` | Global WPM broadcast to both halves, displayed on the left |
+| [englmaxi/zmk-dongle-display](https://github.com/englmaxi/zmk-dongle-display) | `2bb333f` | SH1106 dongle dashboard |
 
-If an upstream update breaks a build, pin `revision:` in `config/west.yml` to the verified commit SHAs above.
+The [dongle shield](boards/shields/lily58_dongle) holds the Lily58 matrix transform and SH1106 node because upstream `lily58.dtsi` requires Pro Micro pins that the XIAO lacks.
 
-The only local hardware definition is `boards/shields/lily58_dongle`, which holds the Lily58 matrix transform and XIAO BLE SH1106 display node (upstream `lily58.dtsi` requires `pro_micro` pins that the XIAO does not expose).
+## Latency and reliability
 
-## Latency and reliability settings
-
-- **BLE 2M PHY:** Kept enabled by omitting `CONFIG_ZMK_BLE_EXPERIMENTAL_FEATURES` (`BT_CTLR_PHY_2M` defaults to `n` when experimental connection features are enabled).
-- **Split BLE interval:** Uses upstream ZMK defaults (`ZMK_SPLIT_BLE_PREF_INT=6` → 7.5 ms, latency `30`, timeout `400`).
-- **USB polling:** Upstream ZMK `main` already defaults `CONFIG_USB_HID_POLL_INTERVAL_MS` to `1` (1000 Hz).
-- **I2C 400 kHz:** Both halves (`config/lily58_left.overlay`, `config/lily58_right.overlay`) and the dongle (`lily58_dongle.overlay`) run at 400 kHz Fast Mode.
-- **No 1 Hz timer redraws:** Replacing `zzuse/zmk-nice-oled-zz` removes the 1-second uptime redraw timer, hardcoded 60 ms animation loop, `PER*` heartbeat, `L<=ON`/`L<OFF` text, and production `CONFIG_ASSERT=y`.
-- **Display queue priority:** `CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED=y` with priority `10` (below BLE split notify thread priority `5`).
-- **Idle blanking:** `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=y` blanks both half OLEDs after 60 s idle.
-- **RAM savings:** Setting the vertical canvas to `32×128` reduces LVGL 9 `L8` rotation buffers by ~18.4 KB per half compared to `160×160`.
-- **Workqueue stack:** `CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE=4096` retained on the dongle because [zmkfirmware/zmk#3100](https://github.com/zmkfirmware/zmk/issues/3100) remains open.
+- The halves enable the 2M PHY. The preferred split interval is 7.5 ms, latency 30 and timeout 400. The dongle USB HID polling interval is 1 ms.
+- The half and dongle overlays set I²C to 400 kHz.
+- ZMK runs display updates on a dedicated queue at priority 10, below split notifications at priority 5. Status changes trigger redraws and LVGL handles the animation.
+- The dongle uses a 4096-byte system workqueue stack.
 
 ## Bluetooth and recovery
 
-Hold **Lower** + **Raise** for the **Adjust** layer: `BT_SEL 0`–`4`, `BT_CLR` (current profile), `BT_CLR_ALL`, and `OUT_TOG` (USB / Bluetooth).
+Hold **Lower** + **Raise** to access **Adjust**. It includes `BT_SEL 0`–`4`, `BT_CLR` (current profile), `BT_CLR_ALL`, and `OUT_TOG` (USB / Bluetooth).
 
-- **Host won't reconnect:** Run `BT_CLR` on that profile and forget the keyboard on the host OS.
-- **A half won't pair:** Reflash `settings_reset` on all three devices, then reflash dongle and halves.
-- **Can't enter bootloader:** Double-tap the physical reset button.
+For a host pairing problem, clear the affected profile with `BT_CLR` and forget the keyboard on that host. For a split connection issue, check power and restart the dongle and both halves first.
 
-## Testing latency before and after
+**Only use settings reset as a last resort.** It erases pairings and ZMK Studio changes. Save any Studio-only bindings first. Flash `settings_reset_nice_nano.uf2` to both halves and `settings_reset_xiao_ble.uf2` to the dongle, then reinstall all three normal images.
 
-Change one variable at a time:
+## Testing latency
 
-1. **Host output:** Compare USB vs Bluetooth output (`OUT_TOG`). If only Bluetooth lags, isolate the dongle-to-host BLE link and OS Bluetooth stack.
-2. **Split BLE link:** Check half battery and RF distance. Keep the dongle away from USB 3 ports and 2.4 GHz Wi-Fi gear (a short USB extension cable helps).
-3. **Display overhead:** Temporarily set `CONFIG_ZMK_DISPLAY=n` in `config/lily58.conf`, remove `nice_oled` / `dongle_display` from `build.yaml`, reflash all three, and compare responsiveness.
-4. **Logs:** Add `snippet: zmk-usb-logging` to a target in `build.yaml` and check for disconnects, retries, or queue warnings.
+Change one variable at a time.
+
+1. Compare USB and Bluetooth output with `OUT_TOG`. If only Bluetooth lags, check the dongle-to-host link.
+2. Check the battery and distance of each half. Try moving the dongle away from USB 3 ports and 2.4 GHz Wi-Fi equipment.
+3. To isolate display overhead, temporarily set `CONFIG_ZMK_DISPLAY=n` in `config/lily58.conf`, remove `portrait_oled` and `dongle_display` from `build.yaml`, and disable WPM sync for that test. Rebuild all three devices and compare responsiveness.
+4. To investigate disconnects or retries, add `snippet: zmk-usb-logging` to the affected target in `build.yaml` and inspect its logs.

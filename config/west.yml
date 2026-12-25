@@ -9,19 +9,17 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
       import: app/west.yml
-    # Peripheral SSD1306 OLED widgets (LVGL 9 / Zephyr 4.1 branch)
+    # The portrait shield uses only the crystal frames, bolt and pixel fonts.
     - name: zmk-nice-oled
       remote: mctechnology17
-      revision: zmk-v0.4
-    # Sync global WPM from dongle central to peripheral half (ZMK main branch)
+      revision: ad9ee0e5a50e43c7ead4daafaf5a312ca3bb483c
     - name: zmk-peripheral-status-sync
       remote: mctechnology17
-      revision: zmk-v0.4
-    # Dongle SH1106 128x64 dashboard (LVGL 9 compatible main branch)
+      revision: f497841e527a2517929ed0afb2aae812b8e0dbca
     - name: zmk-dongle-display
       remote: englmaxi
-      revision: main
+      revision: 2bb333f87136d33e94a49d86236ed9ec254a8060
   self:
     path: config
