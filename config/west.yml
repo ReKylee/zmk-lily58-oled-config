@@ -2,16 +2,26 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: zzuse
-      url-base: https://github.com/zzuse
+    - name: mctechnology17
+      url-base: https://github.com/mctechnology17
+    - name: englmaxi
+      url-base: https://github.com/englmaxi
   projects:
     - name: zmk
       remote: zmkfirmware
       revision: main
       import: app/west.yml
-    # OLED screens: nice_oled (halves) and dongle_display (dongle)
-    - name: zmk-nice-oled-zz
-      remote: zzuse
+    # Peripheral SSD1306 OLED widgets (LVGL 9 / Zephyr 4.1 branch)
+    - name: zmk-nice-oled
+      remote: mctechnology17
+      revision: zmk-v0.4
+    # Sync global WPM from dongle central to peripheral half (ZMK main branch)
+    - name: zmk-peripheral-status-sync
+      remote: mctechnology17
+      revision: zmk-v0.4
+    # Dongle SH1106 128x64 dashboard (LVGL 9 compatible main branch)
+    - name: zmk-dongle-display
+      remote: englmaxi
       revision: main
   self:
     path: config
